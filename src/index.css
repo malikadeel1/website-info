@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-ook-bg text-white min-h-screen overflow-x-hidden;
+    font-family: 'Inter', sans-serif;
+  }
+}
