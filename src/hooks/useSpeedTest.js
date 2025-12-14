@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 
 export const useSpeedTest = () => {
     const [status, setStatus] = useState('idle'); // idle, ping, download, upload, complete
@@ -34,7 +34,7 @@ export const useSpeedTest = () => {
     }, []);
 
     // Detect on mount
-    useState(() => {
+    useEffect(() => {
         detectServer();
     }, [detectServer]);
 

@@ -101,8 +101,8 @@ const SiteInspector = () => {
 
             {/* Input Section */}
             <div className="w-full max-w-3xl">
-                <form onSubmit={runScan} className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
+                <form onSubmit={runScan} className="relative group flex flex-col md:block">
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 hidden md:flex">
                         <FaSearch />
                     </div>
                     <input
@@ -110,12 +110,12 @@ const SiteInspector = () => {
                         value={url}
                         onChange={(e) => setUrl(e.target.value)}
                         placeholder="Enter website URL (e.g. google.com)..."
-                        className="w-full bg-ook-panel border border-gray-700 text-white text-lg rounded-full py-4 pl-12 pr-32 focus:outline-none focus:border-ook-cyan focus:ring-1 focus:ring-ook-cyan transition-all shadow-lg"
+                        className="w-full bg-ook-panel border border-gray-700 text-white text-lg rounded-full py-4 pl-6 md:pl-12 pr-6 md:pr-32 focus:outline-none focus:border-ook-cyan focus:ring-1 focus:ring-ook-cyan transition-all shadow-lg mb-4 md:mb-0"
                     />
                     <button
                         type="submit"
                         disabled={isScanning}
-                        className={`absolute right-2 top-2 bottom-2 bg-ook-cyan text-black font-bold rounded-full px-8 hover:bg-cyan-300 transition-colors ${isScanning ? 'opacity-50 cursor-wait' : ''}`}
+                        className={`w-full md:w-auto md:absolute md:right-2 md:top-2 md:bottom-2 bg-ook-cyan text-black font-bold rounded-full py-4 md:py-0 px-8 hover:bg-cyan-300 transition-colors ${isScanning ? 'opacity-50 cursor-wait' : ''}`}
                     >
                         {isScanning ? 'SCANNING' : 'INSPECT'}
                     </button>
@@ -125,7 +125,7 @@ const SiteInspector = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 w-full max-w-6xl">
 
                 {/* Terminal / Live Logs */}
-                <div className="lg:col-span-2 bg-black/80 rounded-lg p-4 font-mono text-xs md:text-sm h-64 overflow-y-auto border border-gray-800 shadow-inner">
+                <div className="lg:col-span-2 bg-black/80 rounded-lg p-4 font-mono text-xs md:text-sm h-48 lg:h-64 overflow-y-auto border border-gray-800 shadow-inner">
                     <div className="flex items-center space-x-2 text-gray-500 mb-2 border-b border-gray-800 pb-2">
                         <FaTerminal />
                         <span>SYSTEM CONSOLE</span>
@@ -173,93 +173,73 @@ const SiteInspector = () => {
                 </div>
             </div>
 
-            {/* Detailed Results */}
             <AnimatePresence>
                 {scanResults && (
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                        exit={{ opacity: 0, y: 20 }}
+                        transition={{ duration: 0.3 }}
+                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl mt-8"
                     >
-                        {/* Row 1: Status Details */}
-                        <div className="bg-ook-panel p-6 rounded-lg border-l-4 border-ook-cyan">
-                            <div className="flex items-center justify-between mb-2">
-                                <span className="text-gray-400 text-sm font-bold">AVAILABILITY</span>
-                                {scanResults.status === 'UP' ? <FaCheck className="text-green-400" /> : <FaTimes className="text-red-500" />}
+                        {/* Row 1: Status & Latency */}
+                        <div className="bg-white dark:bg-ook-panel p-6 rounded-lg border-l-4 border-ook-cyan shadow-md dark:shadow-none">
+                            <div className="flex items-center justify-between mb-4">
+                                <span className="text-gray-500 dark:text-gray-400 text-sm font-bold">STATUS & LATENCY</span>
+                                <FaGlobe className="text-ook-cyan" />
                             </div>
-                            <div className={`text-2xl font-bold ${scanResults.status === 'UP' ? 'text-white' : 'text-red-500'}`}>
-                                {scanResults.status}
+                            <div className="flex items-center space-x-4">
+                                <div className={`w-3 h-3 rounded-full ${scanResults.status === 'UP' ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                                <span className="text-gray-900 dark:text-white font-bold text-lg">{scanResults.status}</span>
+                                <span className="text-gray-500 dark:text-gray-400 text-sm">({scanResults.latency}ms)</span>
                             </div>
-                            <div className="text-xs text-gray-500 mt-1">HTTP Probe</div>
                         </div>
 
-                        <div className="bg-ook-panel p-6 rounded-lg border-l-4 border-purple-500">
-                            <div className="flex items-center justify-between mb-2">
-                                <span className="text-gray-400 text-sm font-bold">LATENCY</span>
-                                <FaGlobe className="text-purple-500" />
+                        {/* Row 1: SSL & Server */}
+                        <div className="bg-white dark:bg-ook-panel p-6 rounded-lg border-l-4 border-purple-500 shadow-md dark:shadow-none">
+                            <div className="flex items-center justify-between mb-4">
+                                <span className="text-gray-500 dark:text-gray-400 text-sm font-bold">SSL & SERVER</span>
+                                <FaShieldAlt className="text-purple-500" />
                             </div>
-                            <div className="text-2xl font-bold text-white">
-                                {scanResults.latency} <span className="text-sm font-normal text-gray-500">ms</span>
+                            <div className="flex items-center space-x-4">
+                                <span className="text-gray-900 dark:text-white font-bold text-lg">{scanResults.ssl}</span>
+                                <span className="text-gray-500 dark:text-gray-400 text-sm">({scanResults.server})</span>
                             </div>
-                            <div className="text-xs text-gray-500 mt-1">Round-Trip Time</div>
                         </div>
 
-                        <div className="bg-ook-panel p-6 rounded-lg border-l-4 border-yellow-500">
-                            <div className="flex items-center justify-between mb-2">
-                                <span className="text-gray-400 text-sm font-bold">SSL GRADE</span>
-                                <FaShieldAlt className="text-yellow-500" />
+                        {/* Row 1: Load Time & Hosting */}
+                        <div className="bg-white dark:bg-ook-panel p-6 rounded-lg border-l-4 border-green-500 shadow-md dark:shadow-none">
+                            <div className="flex items-center justify-between mb-4">
+                                <span className="text-gray-500 dark:text-gray-400 text-sm font-bold">LOAD TIME & HOSTING</span>
+                                <FaServer className="text-green-500" />
                             </div>
-                            <div className="text-2xl font-bold text-white">
-                                {scanResults.ssl}
+                            <div className="flex items-center space-x-4">
+                                <span className="text-gray-900 dark:text-white font-bold text-lg">{scanResults.loadTime}s</span>
+                                <span className="text-gray-500 dark:text-gray-400 text-sm">({scanResults.hosting})</span>
                             </div>
-                            <div className="text-xs text-gray-500 mt-1">Encryption Strength</div>
                         </div>
 
-                        {/* Row 2: Infrastructure Details */}
-                        <div className="bg-ook-panel p-6 rounded-lg border-l-4 border-pink-500">
-                            <div className="flex items-center justify-between mb-2">
-                                <span className="text-gray-400 text-sm font-bold">WEB SERVER</span>
-                                <FaServer className="text-pink-500" />
+                        {/* Row 2: IP Address */}
+                        <div className="bg-white dark:bg-ook-panel p-6 rounded-lg border-l-4 border-blue-500 md:col-span-2 lg:col-span-3 shadow-md dark:shadow-none">
+                            <div className="flex items-center justify-between mb-4">
+                                <span className="text-gray-500 dark:text-gray-400 text-sm font-bold">IP ADDRESS</span>
+                                <FaTerminal className="text-blue-500" />
                             </div>
-                            <div className="text-xl font-bold text-white truncate">
-                                {scanResults.server}
-                            </div>
-                            <div className="text-xs text-gray-500 mt-1">Detect Header</div>
-                        </div>
-
-                        <div className="bg-ook-panel p-6 rounded-lg border-l-4 border-blue-500">
-                            <div className="flex items-center justify-between mb-2">
-                                <span className="text-gray-400 text-sm font-bold">HOSTING</span>
-                                <FaServer className="text-blue-500" />
-                            </div>
-                            <div className="text-xl font-bold text-white truncate">
-                                {scanResults.hosting}
-                            </div>
-                            <div className="text-xs text-gray-500 mt-1">Provider Detection</div>
-                        </div>
-
-                        <div className="bg-ook-panel p-6 rounded-lg border-l-4 border-green-500">
-                            <div className="flex items-center justify-between mb-2">
-                                <span className="text-gray-400 text-sm font-bold">IP ADDRESS</span>
-                                <FaGlobe className="text-green-500" />
-                            </div>
-                            <div className="text-xl font-bold text-white font-mono">
-                                {scanResults.ip}
-                            </div>
+                            <span className="text-gray-900 dark:text-white font-mono text-lg">{scanResults.ip}</span>
                             <div className="text-xs text-gray-500 mt-1">Resolved A Record</div>
                         </div>
 
                         {/* Row 3: Nameservers */}
-                        <div className="bg-ook-panel p-6 rounded-lg border-l-4 border-orange-500 md:col-span-2 lg:col-span-3">
+                        <div className="bg-white dark:bg-ook-panel p-6 rounded-lg border-l-4 border-orange-500 md:col-span-2 lg:col-span-3 shadow-md dark:shadow-none">
                             <div className="flex items-center justify-between mb-4">
-                                <span className="text-gray-400 text-sm font-bold">NAMESERVERS (DNS)</span>
+                                <span className="text-gray-500 dark:text-gray-400 text-sm font-bold">NAMESERVERS (DNS)</span>
                                 <FaServer className="text-orange-500" />
                             </div>
                             <div className="flex flex-col md:flex-row gap-4">
                                 {(scanResults.nameservers || []).map((ns, i) => (
-                                    <div key={i} className="flex items-center space-x-2 bg-white/5 rounded px-4 py-2 flex-grow">
+                                    <div key={i} className="flex items-center space-x-2 bg-gray-100 dark:bg-white/5 rounded px-4 py-2 flex-grow">
                                         <div className="w-2 h-2 rounded-full bg-orange-500"></div>
-                                        <span className="text-white font-mono text-sm">{ns}</span>
+                                        <span className="text-gray-900 dark:text-white font-mono text-sm">{ns}</span>
                                     </div>
                                 ))}
                                 {(!scanResults.nameservers || scanResults.nameservers.length === 0) && (
@@ -269,43 +249,38 @@ const SiteInspector = () => {
                         </div>
 
                         {/* Row 4: Contact Info */}
-                        <div className="bg-ook-panel p-6 rounded-lg border-l-4 border-red-500 md:col-span-2 lg:col-span-3">
+                        <div className="bg-white dark:bg-ook-panel p-6 rounded-lg border-l-4 border-red-500 md:col-span-2 lg:col-span-3 shadow-md dark:shadow-none">
                             <div className="flex items-center justify-between mb-4">
-                                <span className="text-gray-400 text-sm font-bold">CONTACT INFORMATION (WHOIS)</span>
-                                <FaSearch className="text-red-500" />
+                                <span className="text-gray-500 dark:text-gray-400 text-sm font-bold">WHOIS CONTACT</span>
+                                <FaShieldAlt className="text-red-500" />
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                                <div>
-                                    <span className="block text-gray-500 text-xs uppercase">Registrant Email</span>
-                                    <span className="text-white font-mono">{scanResults.contact?.email || 'N/A'}</span>
-                                </div>
-                                <div>
-                                    <span className="block text-gray-500 text-xs uppercase">Phone</span>
-                                    <span className="text-white font-mono">{scanResults.contact?.phone || 'N/A'}</span>
-                                </div>
-                                <div>
-                                    <span className="block text-gray-500 text-xs uppercase">Owner/Org</span>
-                                    <span className="text-white">{scanResults.contact?.owner || 'N/A'}</span>
-                                </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                {['email', 'phone', 'owner'].map(field => (
+                                    <div key={field} className="bg-gray-50 dark:bg-white/5 p-4 rounded">
+                                        <span className="block text-gray-500 text-xs mb-1 uppercase">{field}</span>
+                                        <span className="text-gray-900 dark:text-white font-mono text-sm">
+                                            {scanResults.contact ? scanResults.contact[field] : 'N/A'}
+                                        </span>
+                                    </div>
+                                ))}
                             </div>
                         </div>
 
                         {/* Row 5: Performance Advice */}
-                        <div className="bg-ook-panel p-6 rounded-lg border-l-4 border-yellow-400 md:col-span-2 lg:col-span-3">
+                        <div className="bg-white dark:bg-ook-panel p-6 rounded-lg border-l-4 border-yellow-400 md:col-span-2 lg:col-span-3 shadow-md dark:shadow-none">
                             <div className="flex items-center justify-between mb-4">
-                                <span className="text-gray-400 text-sm font-bold">OPTIMIZATION ADVICE</span>
+                                <span className="text-gray-500 dark:text-gray-400 text-sm font-bold">OPTIMIZATION ADVICE</span>
                                 <FaShieldAlt className="text-yellow-400" />
                             </div>
                             <ul className="space-y-3">
                                 {(scanResults.advice || []).map((tip, i) => (
                                     <li key={i} className="flex items-start space-x-3">
-                                        <FaCheck className="text-green-400 mt-1 flex-shrink-0" />
-                                        <span className="text-gray-300 text-sm">{tip}</span>
+                                        <FaCheck className="text-green-500 mt-1 flex-shrink-0" />
+                                        <span className="text-gray-700 dark:text-gray-300 text-sm">{tip}</span>
                                     </li>
                                 ))}
                             </ul>
                         </div>
-
                     </motion.div>
                 )}
             </AnimatePresence>

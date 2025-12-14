@@ -15,38 +15,42 @@ const ResultItem = ({ icon: Icon, label, value, unit, color }) => (
     </div>
 );
 
-const Results = ({ ping, jitter, download, upload }) => {
+const Results = ({ data, onRestart }) => {
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-wrap justify-center gap-8 md:gap-16 py-8 px-6 bg-ook-panel/50 backdrop-blur-sm rounded-xl border border-white/5 shadow-2xl"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="w-full bg-white dark:bg-ook-panel rounded-2xl p-8 border border-gray-200 dark:border-white/10 shadow-2xl relative overflow-hidden"
         >
-            <ResultItem
-                icon={FaExchangeAlt}
-                label="Ping"
-                value={ping}
-                unit="ms"
-                color="text-yellow-400"
-            />
-            {/* Jitter is often useful too */}
-            {/* <ResultItem icon={FaExchangeAlt} label="Jitter" value={jitter} unit="ms" color="text-yellow-400" /> */}
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-ook-cyan to-purple-500"></div>
 
-            <ResultItem
-                icon={FaArrowDown}
-                label="Download"
-                value={download?.toFixed(1) || 0}
-                unit="Mbps"
-                color="text-ook-cyan"
-            />
+            <h2 className="text-3xl font-black italic text-center mb-8 text-gray-900 dark:text-white tracking-widest">TEST RESULTS</h2>
 
-            <ResultItem
-                icon={FaArrowUp}
-                label="Upload"
-                value={upload?.toFixed(1) || 0}
-                unit="Mbps"
-                color="text-ook-purple"
-            />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+                <div className="text-center group">
+                    <span className="block text-gray-400 text-xs font-bold tracking-widest mb-2 group-hover:text-ook-cyan transition-colors">DOWNLOAD</span>
+                    <span className="text-5xl md:text-6xl font-black text-gray-900 dark:text-white font-mono tracking-tighter">
+                        {Number(data.download).toFixed(2)}
+                    </span>
+                    <span className="text-sm text-ook-cyan ml-1">Mbps</span>
+                </div>
+
+                <div className="text-center group">
+                    <span className="block text-gray-400 text-xs font-bold tracking-widest mb-2 group-hover:text-purple-500 transition-colors">UPLOAD</span>
+                    <span className="text-5xl md:text-6xl font-black text-gray-900 dark:text-white font-mono tracking-tighter">
+                        {Number(data.upload).toFixed(2)}
+                    </span>
+                    <span className="text-sm text-purple-500 ml-1">Mbps</span>
+                </div>
+
+                <div className="text-center group">
+                    <span className="block text-gray-400 text-xs font-bold tracking-widest mb-2 group-hover:text-white transition-colors">PING</span>
+                    <span className="text-5xl md:text-6xl font-black text-gray-900 dark:text-white font-mono tracking-tighter">
+                        {Math.round(data.ping)}
+                    </span>
+                    <span className="text-sm text-gray-500 ml-1">ms</span>
+                </div>
+            </div>
         </motion.div>
     );
 };
